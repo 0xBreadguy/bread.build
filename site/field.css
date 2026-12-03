@@ -1,0 +1,41 @@
+/* Landing and explorer styles. */
+:root {--ascii-ink:#8f958b}
+@supports(color:color-mix(in srgb,#000,#fff)) {
+:root {--ascii-ink:color-mix(in srgb,var(--muted) 64%,var(--paper))}
+}
+.ascii-ground, .ascii-stage {position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.ascii-ground {z-index:0;contain:strict;isolation:isolate;overflow:hidden;background:transparent}
+.ascii-stage {position:absolute;z-index:1;isolation:isolate}
+.ascii-stage canvas {width:100%;height:100%;pointer-events:none!important}
+/* The native engine marks its canvas instead of writing a CSP-blocked style attribute. */
+.ascii-stage canvas[data-ascii-kit] {position:absolute;inset:0;border-radius:inherit}
+.ascii-stage canvas[data-ascii-layer=under] {z-index:-1}
+.ascii-ground[data-frozen=true] .ascii-stage {visibility:hidden}
+.ascii-ground[data-state=loading] .ascii-stage, .ascii-ground[data-state=fallback] .ascii-stage {visibility:hidden}
+.intro-copy {isolation:isolate}
+.intro-copy::before {content:"";position:absolute;inset:-36px -52px;z-index:-1;pointer-events:none;background:rgba(247,246,241,.10);-webkit-backdrop-filter:blur(.75px);backdrop-filter:blur(.75px);-webkit-mask-image:radial-gradient(closest-side,#000 50%,rgba(0,0,0,.65) 75%,transparent);mask-image:radial-gradient(closest-side,#000 50%,rgba(0,0,0,.65) 75%,transparent)}
+#intro-title {position:relative;isolation:isolate}
+body[data-field-scope=hero] .intro {position:relative;isolation:isolate;display:flex;padding:0}
+body[data-field-scope=hero] .ascii-ground {position:absolute}
+.intro-inner {position:relative;z-index:1;width:100%;padding-block:clamp(72px,10svh,120px)}
+@media(max-width:600px) {
+.intro-inner {padding-block:64px}
+}
+@media(max-width:600px) {
+.intro-copy::before {inset:-24px -24px}
+}
+@media(max-width:360px) {
+.intro-copy::before {inset:-24px -20px}
+}
+@media(prefers-reduced-motion:reduce) {
+.ascii-stage {display:none!important}
+}
+@media print {
+.ascii-ground {display:none!important}
+.intro-copy::before {display:none}
+}
+@media print {
+body[data-field-scope=hero] .intro {min-height:0;display:block}
+.intro-inner {padding-block:28px}
+}
+.character-still {position:absolute;inset:0;z-index:3;width:100%;height:100%;pointer-events:none;opacity:var(--character-opacity,.70);color:var(--character-ink,var(--ascii-ink))}

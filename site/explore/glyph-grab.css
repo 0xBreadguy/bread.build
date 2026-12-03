@@ -1,0 +1,4 @@
+/* Gesture surface only; native portrait/capture geometry is unchanged. */
+.explore-pile-grab{position:fixed;inset:auto 0 0;z-index:2;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;cursor:grab}
+.explore-pile-grab[data-grabbing=true]{cursor:grabbing}
+@media(prefers-reduced-motion:reduce){.explore-pile-grab{display:none}}

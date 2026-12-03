@@ -1,0 +1,6 @@
+/* The script-free view uses the same reading width and entry styles. */
+.static-portfolio{width:min(640px,calc(100% - 48px));margin:48px auto}
+.static-portfolio nav,.static-portfolio h1{margin-bottom:24px}
+.static-portfolio section{margin-block:32px}
+.static-portfolio section>h2{margin-bottom:24px}
+.static-portfolio .explore-list{max-height:none;overflow:visible;padding:0}

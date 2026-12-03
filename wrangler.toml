@@ -1,0 +1,7 @@
+name = "bread-portfolio"
+pages_build_output_dir = ".pages-deploy"
+compatibility_date = "2026-02-05"
+
+# Paid inference is opt-in; local catalog search remains available.
+[vars]
+PORTFOLIO_MODEL_ENABLED = "false"

@@ -1,0 +1,9 @@
+/* Project-only controls do not change the cached landing capture's styles. */
+.explore-entry-project .explore-entry-heading{align-items:flex-start;gap:0}
+.explore-entry-project .explore-entry-title{flex:0 1 auto;margin-right:3px}
+.explore-entry-project .explore-project-link{flex:none}
+.explore-entry-secondary.explore-project-link{display:flex;align-items:center;justify-content:center;width:24px;height:44px;margin:-8px 0;padding:0;border-radius:50%}
+.explore-project-link svg{display:block;flex:none}
+.explore-project-link:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.explore-link-globe{display:inline-block;flex:none;width:18px;height:18px;margin-left:6px;vertical-align:-3px;color:var(--muted)}
+@media(hover:hover) and (pointer:fine){.explore-entry a:hover .explore-link-globe{color:currentColor}}

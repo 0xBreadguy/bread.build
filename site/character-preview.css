@@ -1,0 +1,43 @@
+/* Native first frame for the existing character composition. */
+.ascii-ground {container-type:size}
+.ascii-stage {visibility:hidden;opacity:0;transition:opacity 250ms var(--studio-ease,cubic-bezier(.23,1,.32,1))}
+.ascii-ground[data-state=ready] .ascii-stage,.ascii-ground[data-state=idle] .ascii-stage {visibility:visible}
+.ascii-ground[data-state=ready] .ascii-stage,.ascii-ground[data-state=idle] .ascii-stage {opacity:1}
+/* A complete first frame, then a paper-backed dissolve to the painted GPU frame.
+   The paper backing prevents two translucent portraits darkening one another. */
+.character-preview {position:absolute;inset:0;z-index:2;background:var(--paper);opacity:1;pointer-events:none;color:var(--character-ink,var(--ascii-ink));transition:opacity 250ms var(--studio-ease,cubic-bezier(.23,1,.32,1));
+  --still-mask:url('assets/character/landing/desktop.png');
+  --portrait-previous:max(114cqw,min(145cqh,180cqw));
+  --portrait-size:calc(var(--portrait-previous)*.7225);
+  --portrait-x:calc(91cqw - var(--portrait-previous)*.73 + (var(--portrait-previous) - var(--portrait-size))*.5);
+  --portrait-y:calc(46cqh - var(--portrait-previous)*.41 + (var(--portrait-previous) - var(--portrait-size))*.5)}
+.character-preview::before {content:"";position:absolute;background:currentColor;opacity:var(--character-opacity,.70);
+  left:calc(var(--portrait-x) + var(--portrait-size)*0.158316464238);
+  top:calc(var(--portrait-y) + var(--portrait-size)*0.132338056680);
+  width:calc(var(--portrait-size)*0.806342780027);height:calc(var(--portrait-size)*0.876349527665);
+  mask:var(--still-mask) center/100% 100% no-repeat}
+:root[data-native-first-frame=true] .character-preview {visibility:hidden;opacity:0;transition:none}
+:root[data-native-first-frame=true] .character-preview::before {mask-image:none}
+:root[data-native-first-frame=true] .ascii-ground[data-state=fallback] .character-preview,
+:root[data-native-first-frame=true] .ascii-ground[data-state=reduced] .character-preview {visibility:visible;opacity:1}
+:root[data-native-first-frame=true] .ascii-ground[data-state=fallback] .character-preview::before,
+:root[data-native-first-frame=true] .ascii-ground[data-state=reduced] .character-preview::before {mask-image:var(--still-mask)}
+.ascii-ground[data-state=ready] .character-preview,.ascii-ground[data-state=idle] .character-preview {opacity:0}
+.ascii-ground:has(.character-still:not([hidden])) .character-preview,
+.ascii-ground[data-frozen=true] .character-preview {visibility:hidden;transition:none}
+:root[data-explore-route=true] .character-preview {visibility:hidden}
+:root[data-explore-route=true] .character-preview::before {mask-image:none}
+@media(max-width:800px) {
+  .character-preview {--portrait-previous:max(170cqw,min(105cqh,215cqw));
+    --portrait-x:calc(88cqw - var(--portrait-previous)*.73 + (var(--portrait-previous) - var(--portrait-size))*.5);
+    --portrait-y:calc(68cqh - var(--portrait-previous)*.41 + (var(--portrait-previous) - var(--portrait-size))*.5)}
+}
+@media(max-width:600px) {
+  .character-preview {--still-mask:url('assets/character/landing/phone.png');--portrait-size:calc(min(max(215cqw,108cqh),155cqh)*.85);
+    --portrait-x:calc(64cqw - var(--portrait-size)*.73);--portrait-y:calc(100cqh - var(--portrait-size) + 24px)}
+  .character-preview::before {left:calc(var(--portrait-x) + var(--portrait-size)*0.157108617539);
+    top:calc(var(--portrait-y) + var(--portrait-size)*0.140135029789);
+    width:calc(var(--portrait-size)*0.814412126093);height:calc(var(--portrait-size)*0.864748216295)}
+}
+@media(prefers-reduced-motion:reduce) {.character-preview,.ascii-stage {transition:none}}
+@media print {.character-preview {display:none}}

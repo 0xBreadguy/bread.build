@@ -1,0 +1,17 @@
+{
+  "name": "bread-build",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test scripts/*.test.mjs",
+    "vendor:physics": "node scripts/vendor-physics.mjs",
+    "build": "python3 scripts/build-github-deploy.py",
+    "dev": "node scripts/serve.mjs",
+    "check": "node scripts/check-site.mjs"
+  },
+  "devDependencies": {
+    "@dimforge/rapier2d-compat": "0.21.0",
+    "esbuild": "0.28.2",
+    "pixi.js": "8.22.0"
+  }
+}
