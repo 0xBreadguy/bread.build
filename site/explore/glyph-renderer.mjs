@@ -8,11 +8,12 @@ export class GlyphRenderer{
     if(software){this.pen=this.canvas.getContext('2d');this.resize();return;}
     try{
       this.pixi=await warmGlyphRenderer();if(this.disposed)return;const {WebGLRenderer,Container,ParticleContainer}=this.pixi;
-      this.renderer=new WebGLRenderer();
-      await this.renderer.init({canvas:this.canvas,width:this.win.innerWidth,height:this.win.innerHeight,
+      const renderer=new WebGLRenderer();
+      await renderer.init({canvas:this.canvas,width:this.win.innerWidth,height:this.win.innerHeight,
         resolution:Math.min(2,this.win.devicePixelRatio||1),autoDensity:true,antialias:false,backgroundAlpha:0,roundPixels:false,powerPreference:'low-power'});
-      if(this.disposed){this.renderer.destroy();return;}
+      if(this.disposed){renderer.destroy();return;}
       this.root=new Container();this.layer=new ParticleContainer({dynamicProperties:{position:true,rotation:true,color:true}});this.root.addChild(this.layer);
+      this.renderer=renderer;
     }catch{
       this.renderer?.destroy();this.renderer=null;
       const replacement=this.doc.createElement('canvas');replacement.className=this.canvas.className;replacement.hidden=this.canvas.hidden;replacement.setAttribute('aria-hidden','true');

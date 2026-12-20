@@ -56,9 +56,10 @@
 :root[data-theme-ripple]::view-transition-image-pair(root) { isolation: isolate; }
 :root[data-theme-ripple]::view-transition-old(root) { animation: none; mix-blend-mode: normal; opacity: 1; z-index: 1; }
 :root[data-theme-ripple]::view-transition-new(root) {
-  animation: theme-ripple 850ms cubic-bezier(.2, .65, .3, 1) both;
+  animation: theme-ripple 520ms cubic-bezier(.2, 0, 0, 1) both;
   mix-blend-mode: normal; opacity: 1; z-index: 2;
 }
+:root[data-theme-ripple] body * { transition-duration: 0ms !important; }
 :root[data-theme-ripple] .theme-toggle { view-transition-name: theme-control; }
 :root[data-theme-ripple] .theme-toggle svg { transition: none; }
 :root[data-theme-ripple]::view-transition-group(theme-control) { animation: none; }
@@ -72,7 +73,8 @@
 }
 @media(prefers-reduced-motion:reduce) {
 :root[data-theme-ripple]::view-transition-new(root) { animation: none; }
-.theme-toggle, .theme-toggle svg, :is(.theme-toggle,.word-study)::before, :is(.theme-toggle,.word-study)::after { transition: none; }
+.theme-toggle svg, .word-study svg { transition: opacity 150ms ease-out; transform: none !important; }
+:is(.theme-toggle,.word-study)::before, :is(.theme-toggle,.word-study)::after { transition: opacity 150ms ease-out; }
 :is(.theme-toggle,.word-study):active { transform: none; }
 }
 @media print {

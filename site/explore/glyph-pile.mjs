@@ -329,7 +329,7 @@ export class GlyphPile{
     await this.pendingStep?.catch(()=>{});
   }
   runSimulation(){
-    if(!this.available||!this.worldReady||this.destroyed||this.simRunning)return;
+    if(!this.available||!this.worldReady||this.destroyed||this.simRunning||this.reduced?.matches)return;
     this.simulationDone=new Promise(resolve=>{this.resolveSimulation=resolve;});
     this.simRunning=true;const serial=++this.simSerial;let lastInteraction=this.elapsed??0,previous=null,quiet=0;
     delete this.canvas.dataset.settled;
@@ -360,8 +360,8 @@ export class GlyphPile{
     this.visible=true;this.canvas.hidden=false;
     if(reduced||!this.available){await this.show();return;}
     this.runSimulation();
-    // Search becomes usable while the last contacts settle independently.
-    await this.animate(1500,()=>{});
+    // Reveal search early while the physical pile continues settling behind it.
+    await this.animate(360,()=>{});
   }
   show(){
     if(!this.showing)this.showing=this.showHeap().finally(()=>{this.showing=null;});
@@ -391,7 +391,14 @@ export class GlyphPile{
     this.resetBrush();
     if(this.frame)this.win.cancelAnimationFrame(this.frame);this.frame=0;
     if(this.cancel){const done=this.cancel;this.cancel=null;done(false);}
-    if(clear){this.operation=(this.operation??0)+1;this.clearHeadings();for(const letter of this.borrowed)this.overrides.set(letter.index,{x:letter.x,y:letter.y,angle:0,alpha:0});}
+    if(clear){
+      this.operation=(this.operation??0)+1;this.clearHeadings();
+      for(const letter of this.borrowed){
+        const live=this.overrides.get(letter.index);
+        if(live){letter.x=live.x;letter.y=live.y;letter.angle=live.angle??0;letter.alpha=live.alpha??1;}
+        else this.overrides.set(letter.index,{x:letter.x,y:letter.y,angle:0,alpha:0});
+      }
+    }
   }
   animate(duration,paint){
     this.stop(false);const serial=++this.serial;
@@ -436,7 +443,7 @@ export class GlyphPile{
       return {index:letter.index,x,y:top-this.cells[letter.index].h-10-(i%3)*10,angle:letter.from.angle};
     });
     if(!reduced&&!await this.animate(duration,t=>{
-      const u=easeOut(t);letters.forEach((letter,i)=>{const end=targets[i];this.overrides.set(letter.index,{x:letter.x+(end.x-letter.x)*u,y:letter.y+(end.y+this.viewOffset-letter.y)*u,angle:end.angle*u,alpha:Math.min(1,t*4)});});this.renderer.draw(this.values,this.overrides);
+      const u=easeOut(t);letters.forEach((letter,i)=>{const end=targets[i],startAngle=letter.angle??0,startAlpha=letter.alpha??0;this.overrides.set(letter.index,{x:letter.x+(end.x-letter.x)*u,y:letter.y+(end.y+this.viewOffset-letter.y)*u,angle:startAngle+(end.angle-startAngle)*u,alpha:Math.max(startAlpha,Math.min(1,t*4))});});this.renderer.draw(this.values,this.overrides);
     }))return;
     if(this.available&&this.worldReady)try{const state=await this.physics.request('put',{entries:targets});if(operation!==this.operation)return;this.accept(state);}catch{this.available=false;}
     targets.forEach(p=>{this.values[p.index*3]=p.x;this.values[p.index*3+1]=p.y;this.values[p.index*3+2]=p.angle;this.overrides.delete(p.index);});
@@ -475,7 +482,7 @@ export class GlyphPile{
     if(operation!==this.operation||this.destroyed)return;
     this.canvas.dataset.assembly='gathering';this.canvas.dataset.assemblyRows=String(groups.reduce((count,group)=>count+group.lines.length,0));
     this.canvas.dataset.assemblyKind=repeat?'repeat':'first';
-    const completed=await this.animate(repeat?450:1450,t=>{
+    const completed=await this.animate(repeat?420:900,t=>{
       for(const letter of letters){
         const progress=clamp((t-letter.delay)/(letter.end-letter.delay)),u=easeOut(progress);
         this.overrides.set(letter.index,{x:letter.from.x+(letter.x-letter.from.x)*u,y:letter.from.y+(letter.y-letter.from.y)*u,
@@ -503,6 +510,34 @@ export class GlyphPile{
     if(this.available&&this.worldReady)try{const state=await this.physics.request('resize',{width:this.width,height:this.height});this.accept(state);this.runSimulation();}catch{this.available=false;}
     else for(let i=0;i<this.values.length;i+=3){this.values[i]*=this.width/oldWidth;this.values[i+1]+=this.height-oldHeight;}
     this.renderer.draw(this.values);
+  }
+  // Send a short interruptible ribbon of borrowed glyphs from a lineage link
+  // to its target project heading ("Animate the cause").
+  async sendRibbon(fromRect,targetElement,reduced=false){
+    if(reduced||this.reduced?.matches||!this.visible||!this.values||!this.cells.length||!fromRect||!targetElement)return;
+    const toRect=targetElement.getBoundingClientRect?.();
+    if(!toRect||!toRect.width)return;
+    const count=Math.min(10,this.cells.length);
+    const chosen=[];
+    for(let i=0;i<this.cells.length&&chosen.length<count;i++){
+      if(!this.overrides.has(i)&&!this.breadReserved(i))chosen.push(i);
+    }
+    if(!chosen.length)return;
+    const originX=fromRect.left+fromRect.width/2,originY=fromRect.top+fromRect.height/2;
+    const destX=toRect.left+Math.min(toRect.width*0.4,120),destY=toRect.top+toRect.height*0.55;
+    const arcLift=Math.min(48,Math.max(18,Math.hypot(destX-originX,destY-originY)*0.14));
+    await this.animate(380,t=>{
+      chosen.forEach((index,i)=>{
+        const stagger=i*0.025,p=clamp((t-stagger)/(1-stagger*0.8)),u=easeOut(p);
+        const x=originX+(destX-originX)*u+(i-count/2)*4*(1-u);
+        const y=originY+(destY-originY)*u-Math.sin(u*Math.PI)*arcLift;
+        const alpha=p<0.15?p/0.15:p>0.75?1-(p-0.75)/0.25:0.85;
+        this.overrides.set(index,{x,y,angle:(1-u)*0.35*(i%2?1:-1),alpha:clamp(alpha)});
+      });
+      this.renderer.draw(this.values,this.overrides);
+    });
+    for(const index of chosen)this.overrides.delete(index);
+    this.renderer.draw(this.values,this.overrides);
   }
   retheme(){const ink=this.win.getComputedStyle(this.doc.querySelector('.ascii-ground')).getPropertyValue('--character-ink').trim();this.renderer.retheme(ink);this.renderer.draw(this.values,this.overrides);}
   destroy(){this.grab.destroy();this.preparation++;this.destroyed=true;this.lifecycle.abort();this.stopReading();this.stop();void this.pauseSimulation();this.physics.destroy();this.renderer.destroy();}

@@ -26,9 +26,10 @@ function scope(text){
   const contact=channelIds.length&&(/\b(email|e mail|contact|reach|message|follow|handle|profile|username|repositories|social)\b/.test(q)||channels.some(([,regex])=>q.replace(regex,'').trim()===''));
   if(contact||/\b(contact channels|contact methods|social profiles|social links)\b/.test(q))types.add('contact');
   if(/\b(hobbies|personal interests|outside work)\b/.test(q))types.add('personal');
-  if(/\b(podcasts?|episodes?|interviews?|media|appearances?|morning show|guest|hosting|talked|appeared|hosted)\b/.test(q))types.add('conversations');
+  const selfHosted=/\bself[\s-]+hosted\b|\bmedia\s+(?:server|player|center|cinema)\b|\bhome\s+cinema\b/.test(q);
+  if(!selfHosted&&/\b(podcasts?|episodes?|interviews?|media|appearances?|morning show|guest|hosting|talked|appeared|hosted)\b/.test(q))types.add('conversations');
   if(/\b(articles?|posts?|written|writing|explainer|explained)\b/.test(q))types.add('writing');
-  if(/\b(projects?|built|build|building)\b/.test(q)&&!types.has('writing')&&!/\b(feedback|learning|proud|structure|consulting|delegation|ownership|alignment|approach|principles)\b/.test(q))types.add('projects');
+  if((/\b(projects?|built|build|building|engines?)\b/.test(q)||selfHosted)&&!types.has('writing')&&!/\b(feedback|learning|proud|structure|consulting|delegation|ownership|alignment|approach|principles)\b/.test(q))types.add('projects');
   if(/\b(healthcare|hospitals?|epic|career|work history|advisory|advising)\b/.test(q))types.add('career');
   if((/\b(anime|cycling|bicycles?|fitness|ai setup|ai setups|local machines|harness)\b/.test(q)||/\b(local|locally)\b/.test(q)&&/\bai\b/.test(q))&&!types.has('projects'))types.add('personal');
   if(/\b(feedback|current focus|learning|working on now)\b/.test(q))types.add('now');

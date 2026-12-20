@@ -76,7 +76,7 @@ test('catalog records have unique IDs, required copy and valid navigation destin
     for(const link of record.links){
       const url=new URL(link.url,'https://bread.test');
       const external=link.url.startsWith('https://')&&url.protocol==='https:'&&url.hostname;
-      const internal=link.url.startsWith('/explore/?q=')&&url.origin==='https://bread.test'&&url.searchParams.get('q');
+      const internal=(link.url.startsWith('/explore/?q=')&&url.origin==='https://bread.test'&&url.searchParams.get('q'))||['/llms.txt','/browse/','/catalog.json'].includes(link.url);
       assert.ok(external||internal||/^mailto:[^?@\s]+@[^?@\s]+$/.test(link.url));
     }
   }
@@ -194,4 +194,15 @@ test('incomplete successful provider responses use the fallback and are not cach
     cache:{match:async()=>null,put:async()=>{cached=true;}},fetcher:async()=>{calls++;return Response.json({answers:{}});},
   })).json();
   assert.equal(calls,1,'must receive an incomplete provider reply, not fail before calling it');assert.equal(result.mode,'index');assert.ok(result.ids.includes('technical-and-human'));assert.equal(cached,false);
+});
+
+test('flagship builds, how-this-site-works, and self-hosted media queries resolve cleanly',async()=>{
+  const {pickProjectPrimaryLink}=await import('../site/explore/project-showcase.mjs');
+  for(const [query,id] of [['Velvet','velvet'],['Dolly','dolly'],['Kiln','kiln'],['Loupe','loupe'],['Onefold','onefold'],['Mood','mood'],['Xbox Code Mode','xbox-codemode'],['How this site works','how-this-site-works']]){
+    assert.equal(exactTopic(query),id,query);
+  }
+  assert.equal(exactTopic('The work'),'projects');
+  assert.ok(localSearch('self-hosted media server').some(f=>f.id==='velvet'));
+  assert.equal(pickProjectPrimaryLink(FACT_BY_ID.get('dolly')).url,'https://github.com/0xBreadguy/dolly');
+  assert.equal(pickProjectPrimaryLink(FACT_BY_ID.get('velvet')).url,'https://getvelvet.tv');
 });

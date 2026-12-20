@@ -1,7 +1,7 @@
 /* Landing and explorer styles. */
-:root { --studio-surface:#1d2720; --studio-raised:#263329; --studio-shadow:rgba(0,0,0,.19); --studio-edge:rgba(213,230,211,.11); --studio-ease:cubic-bezier(.23,1,.32,1); --glass-surface:var(--studio-raised); }
-:root[data-theme=light] { --studio-surface:#fdfcf7; --studio-raised:#eeeee6; --studio-shadow:rgba(38,55,44,.07); --studio-edge:rgba(38,55,44,.10); --glass-surface:var(--studio-surface); }
-:root { --glass-fill:35%; --glass-blur:2px; --control-feedback:120ms; --control-arrow:140ms; --control-label-delay:80ms; --control-press-scale:.96; }
+:root { --studio-surface:#1d2720; --studio-raised:#263329; --studio-shadow:rgba(0,0,0,.19); --studio-edge:rgba(213,230,211,.11); --studio-ease:cubic-bezier(.2,0,0,1); --glass-surface:var(--studio-raised); --t-press:150ms; --t-exit:150ms; --t-ui:220ms; --t-move:350ms; --media-outline:oklch(1 0 0 / .1); }
+:root[data-theme=light] { --studio-surface:#fdfcf7; --studio-raised:#eeeee6; --studio-shadow:rgba(38,55,44,.07); --studio-edge:rgba(38,55,44,.10); --glass-surface:var(--studio-surface); --media-outline:oklch(0 0 0 / .1); }
+:root { --glass-fill:35%; --glass-blur:2px; --control-feedback:150ms; --control-arrow:150ms; --control-label-delay:80ms; --control-press-scale:.96; }
 body { overflow-x:clip; }
 [hidden] { display:none !important; }
 .studio-wrap { position:relative; z-index:1; width:min(100% - 96px,1360px); margin-inline:auto; }
@@ -9,9 +9,10 @@ body { overflow-x:clip; }
 .studio-header { height:88px; display:flex; align-items:center; justify-content:space-between; gap:24px; background:transparent; border:0; backdrop-filter:none; }
 .studio-header-actions {margin-inline-start:auto;display:flex;align-items:center;gap:18px;}
 body[data-explore=open] .word-study {display:none;}
-.word-study .word-study-bread {display:none;}
-.word-study[aria-pressed=true] .word-study-bread {display:block;}
-.word-study[aria-pressed=true] .word-study-ascii {display:none;}
+.word-study .word-study-bread { opacity:0; transform:rotate(-30deg) scale(.85); }
+.word-study .word-study-ascii { opacity:1; transform:rotate(0) scale(1); }
+.word-study[aria-pressed=true] .word-study-bread { opacity:1; transform:rotate(0) scale(1); }
+.word-study[aria-pressed=true] .word-study-ascii { opacity:0; transform:rotate(30deg) scale(.85); }
 .studio-home {display:none;align-items:center;justify-content:center;width:44px;height:44px;margin-inline-start:-12px;color:var(--muted);text-decoration:none;-webkit-tap-highlight-color:transparent;}
 body[data-explore=open] .studio-home {display:inline-flex;}
 .studio-home:focus-visible {outline:2px solid var(--ink);outline-offset:4px;}
@@ -30,7 +31,6 @@ body[data-field-scope=hero] .landing-shell .intro { min-height:0; flex:1 0 auto;
 .landing-shell .intro-deck { font-size:20px; max-width:460px; }
 .landing-links { display:flex; align-items:center; gap:28px; margin-top:22px; font-size:13px; }
 .landing-links a { display:inline-flex; align-items:center; gap:7px; min-height:44px; text-decoration:none; -webkit-tap-highlight-color:transparent; }
-.landing-links a:hover { color:var(--ink); }
 /* The contact links float as one small object; the wrapper stays in document
    flow so short windows and zoom never put it on top of the introduction. */
 .landing-contact { padding:0 env(safe-area-inset-right,0px) max(24px,env(safe-area-inset-bottom,0px)) env(safe-area-inset-left,0px); }
@@ -49,8 +49,8 @@ body[data-field-scope=hero] .landing-shell .intro { min-height:0; flex:1 0 auto;
 }
 .footer-socials:not([data-labels-dismissed]) a:focus-visible .social-label { opacity:1; visibility:visible; pointer-events:auto; transition:none; }
 @media(prefers-reduced-motion:no-preference) {
-  .landing-contact .footer-socials a { transition:transform var(--control-feedback) var(--studio-ease); }
-  .landing-contact .footer-socials a:active { transform:scale(var(--control-press-scale)); }
+  .landing-contact .footer-socials a, .studio-home, .landing-links a { transition:transform var(--t-press) ease-out, color var(--t-press) ease-out; }
+  .landing-contact .footer-socials a:active, .studio-home:active, .landing-links a:active { transform:scale(var(--control-press-scale)); }
 }
 @supports(backdrop-filter:blur(2px)) {
   .landing-contact .footer-socials,.landing-shell .studio-header :is(.theme-toggle,.word-study) { background:color-mix(in srgb,var(--glass-surface) var(--glass-fill),transparent); -webkit-backdrop-filter:blur(var(--glass-blur)); backdrop-filter:blur(var(--glass-blur)); }
@@ -96,13 +96,15 @@ button { -webkit-tap-highlight-color:transparent; }
 
 /* Brackets are feedback on the existing landing link. */
 .landing-links a { position:relative; }
-.landing-links a::before,.landing-links a::after { position:absolute; color:var(--ink); font:400 13px/1 ui-monospace,SFMono-Regular,Consolas,monospace; opacity:0; transition:opacity 160ms ease,transform 160ms ease; pointer-events:none; }
+.landing-links a::before,.landing-links a::after { position:absolute; color:var(--ink); font:400 13px/1 ui-monospace,SFMono-Regular,Consolas,monospace; opacity:0; transition:opacity var(--t-press) var(--studio-ease),transform var(--t-press) var(--studio-ease); pointer-events:none; }
 .landing-links a::before { content:'[' / ''; left:-12px; transform:translateX(3px); }
 .landing-links a::after { content:']' / ''; right:-12px; transform:translateX(-3px); }
-.landing-links a span { display:inline-block; transition:transform 180ms cubic-bezier(.23,1,.32,1); }
+.landing-links a span { display:inline-block; transition:transform var(--t-press) var(--studio-ease); }
 .landing-links a:active::before,.landing-links a:active::after,.landing-links a:focus-visible::before,.landing-links a:focus-visible::after { opacity:1; transform:none; transition:none; }
 @media(hover:hover) and (pointer:fine) {
+  .landing-links a:hover { color:var(--ink); }
   .landing-links a:hover::before,.landing-links a:hover::after { opacity:1; transform:none; }
   .landing-links a:hover span { transform:translateX(2px); }
+  .ascii-ground[data-crumb-interactive=true] { cursor:pointer; pointer-events:auto; }
 }
-@media(prefers-reduced-motion:reduce) { .landing-links a span,.landing-links a::before,.landing-links a::after { transition:none; transform:none !important; } }
+@media(prefers-reduced-motion:reduce) { .landing-links a span,.landing-links a::before,.landing-links a::after { transition:opacity var(--t-exit) ease-out; transform:none !important; } }

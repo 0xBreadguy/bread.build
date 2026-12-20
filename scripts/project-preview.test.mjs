@@ -146,3 +146,12 @@ test('phone sheets and reduced motion keep the centred origin and skip measureme
     assert.equal(f.dialog.open,true);assert.equal(f.dialog.style.transformOrigin,'');assert.equal(measured,0);
   }
 });
+
+test('re-opening a preview mid-close reverses back open cleanly',()=>{
+  const f=fixture();f.button.click();
+  f.dialog.querySelectorAll('button')[0].click();
+  assert.equal(f.dialog.classList.contains('is-closing'),true);assert.equal(f.timers.size,1);
+  f.button.click();
+  assert.equal(f.dialog.open,true);assert.equal(f.dialog.classList.contains('is-closing'),false);
+  assert.equal(f.dialog.classList.contains('is-open'),true);assert.equal(f.timers.size,0);
+});
