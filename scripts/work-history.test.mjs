@@ -9,9 +9,9 @@ import {ORGANIZATION_MARKS,decorateWorkHistory} from '../site/explore/work-histo
 test('work history preserves career chronology and distinguishes consulting, employment and independent work',async()=>{
   const career=topicFacts('career');
   assert.deepEqual(career.map(({id,date})=>[id,date]),[
-    ['megaeth-career','Nov 2024–present'],['builder-career','Mar 2021–present'],
-    ['helseplattformen-career','Sep 2019–Nov 2023'],['uic-career','Feb 2019–Sep 2019'],
-    ['ardent-career','Jan 2017–Feb 2019'],['jefferson-career','Nov 2015–Dec 2016'],['mercy-career','May 2011–Nov 2015'],
+    ['megaeth-career','2024–2026'],['builder-career','2021–present'],
+    ['helseplattformen-career','2019–2023'],['uic-career','2019'],
+    ['ardent-career','2017–2019'],['jefferson-career','2015–2016'],['mercy-career','2011–2015'],
   ]);
   assert.match(FACT_BY_ID.get('mercy-career').detail,/Associate.*Senior/);
   for(const id of ['helseplattformen','uic','ardent','jefferson'])assert.equal(FACT_BY_ID.get(id+'-career').role,'Epic Integration Consultant');

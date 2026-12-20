@@ -1,10 +1,10 @@
 import {FACTS,FACT_BY_ID,TOPICS} from './data.mjs';
 import {planQuery,requestsFor} from './query-plan.mjs';
-export const SEARCH_VERSION='2026-11-09-project-showcases-1';
+export const SEARCH_VERSION='2026-12-20-flagship-builds-1';
 export const JEV_THRESHOLD=.60;
 
 export const normalizeQuery=value=>String(value??'').normalize('NFKC').replace(/[\u0000-\u001f]/g,' ').trim().replace(/\s+/g,' ').slice(0,320);
-const aliases={garmin:'garmin-workbench','garmin workbench':'garmin-workbench','doublezero':'doublezero-atlas','00 atlas':'doublezero-atlas','blockworks extension':'blockworks-for-x','blockworks for x':'blockworks-for-x',projects:'projects',project:'projects',work:'projects','selected work':'projects','work history':'career',career:'career',experience:'career',resume:'career',résumé:'career',writing:'writing',articles:'writing',interests:'personal',interest:'personal',conversations:'conversations',podcasts:'conversations',interviews:'conversations',all:'all','browse all':'all',
+const aliases={velvet:'velvet',dolly:'dolly',kiln:'kiln',loupe:'loupe',onefold:'onefold',mood:'mood',xbox:'xbox-codemode','xbox codemode':'xbox-codemode','xbox code mode':'xbox-codemode',garmin:'garmin-workbench','garmin workbench':'garmin-workbench','doublezero':'doublezero-atlas','00 atlas':'doublezero-atlas','blockworks extension':'blockworks-for-x','blockworks for x':'blockworks-for-x',projects:'projects',project:'projects',work:'projects','the work':'projects',builds:'projects',engines:'projects',tools:'projects','open source':'projects','selected work':'projects','work history':'career',career:'career',experience:'career',resume:'career',résumé:'career',writing:'writing',articles:'writing',interests:'personal',interest:'personal',conversations:'conversations',podcasts:'conversations',interviews:'conversations',all:'all','browse all':'all',
   podcast:'conversations',interview:'conversations',media:'conversations','media appearances':'conversations',appearances:'conversations',
   bread:'about',about:'about','about bread':'about',bio:'about','who is bread':'about','who are you':'about',
   megalabs:'megaeth-career',uic:'uic-career',ardent:'ardent-career','ardent health services':'ardent-career',jefferson:'jefferson-career',

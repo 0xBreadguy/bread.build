@@ -62,7 +62,7 @@ footer { font-size: 13px; gap: 8px 12px; padding-bottom: 84px; }
 .footer-socials { margin-left: -13px; }
 }
 @media (prefers-reduced-motion: reduce) {
-*, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  *, *::before, *::after { animation: none !important; scroll-behavior: auto !important; }
 }
 @media print {
 .ascii-ground, .skip { display: none !important; }

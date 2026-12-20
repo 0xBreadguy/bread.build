@@ -50,8 +50,8 @@ export function measureAssembly(doc,headings,viewport){
   // wave so even the last supporting line finishes before animation cleanup.
   const stagger=Math.min(.025,.075/Math.max(1,entries.length-1));
   for(const group of groups){
-    group.delay=group.row*stagger+(group.kind==='title'?0:group.kind==='link'?.16:group.kind==='graph'?.08:.10);
-    group.reveal=group.row*stagger+(group.kind==='title'?.48:group.kind==='link'?.66:group.kind==='graph'?GRAPH_REVEAL_START:.60);
+    group.delay=group.row*stagger+(group.kind==='title'?0:group.kind==='link'?.12:group.kind==='graph'?.08:.08);
+    group.reveal=group.row*stagger+(group.kind==='title'?.30:group.kind==='link'?.48:group.kind==='graph'?GRAPH_REVEAL_START:.40);
     if(group.kind==='graph')group.revealSpan=GRAPH_REVEAL_SPAN;
   }
   return {groups,entries};

@@ -65,14 +65,14 @@ export class SearchSuggestions{
     if(!this.active||this.input.value){this.input.placeholder='';return;}
     this.input.placeholder=this.suggestions[0];
     if(this.reduced.matches||this.doc.hidden)return;
-    let index=0,length=this.suggestions[0].length,deleting=true;
+    let index=0,length=this.suggestions[0].length,deleting=true,cycled=false;
     const schedule=delay=>{this.timer=this.win.setTimeout(tick,delay);};
     const tick=()=>{
       this.timer=0;if(serial!==this.serial)return;
       const text=this.suggestions[index];
       length+=deleting?-1:1;this.input.placeholder=text.slice(0,length);
-      if(deleting&&length===0){index=(index+1)%this.suggestions.length;deleting=false;schedule(350);}
-      else if(!deleting&&length===text.length){deleting=true;schedule(2200);}
+      if(deleting&&length===0){index=(index+1)%this.suggestions.length;if(index===0)cycled=true;deleting=false;schedule(350);}
+      else if(!deleting&&length===text.length){if(cycled)return;deleting=true;schedule(2200);}
       else schedule(deleting?35:70);
     };
     schedule(2200);

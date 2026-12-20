@@ -85,8 +85,8 @@ for(const repeat of [false,true])test(`${repeat?'repeat':'first'} assembly share
       for(const line of target.lines)assert.ok(pile.borrowed.some(letter=>Math.abs(letter.y-(line.top+line.height*.64))<.01),'every visible line receives original material, including the bottom entry');
     }
   }
-  for(let i=0;i<(repeat?18:58);i++)tick();
-  if(repeat)tick(20);
+  for(let i=0;i<(repeat?17:36);i++)tick();
+  if(repeat)tick(15);
   assert.ok(frames.size>0,'inspect the last in-flight frame rather than cleanup');
   for(const {heading,detail,link,metrics,body} of rows){
     assert.equal(body.inert,false);assert.equal(heading.inert,false);assert.equal(link.inert,false);
@@ -166,17 +166,31 @@ test('returning letters avoid Bread',async()=>{
 test('native glyphs gather into headings, each wrapped description row and links before enabling them',async()=>{
   const {pile,heading,detail,link,metrics,body,tick,frames}=assemblyFixture();
   const assembling=pile.assemble([heading]);
-  for(let i=0;i<20;i++)tick();
+  for(let i=0;i<10;i++)tick();
   assert.equal(body.inert,true);assert.equal(heading.inert,true);assert.equal(heading.style.clipPath,'inset(0 100% 0 0)');
   assert.ok(pile.overrides.size>0,'native glyphs should already be travelling');
   for(const y of [148.8,172.8,204.8,230.24])assert.ok(pile.borrowed.some(letter=>Math.abs(letter.y-y)<.01),'each supporting text and metrics row needs its own arriving material');
   assert.equal(new Set(pile.borrowed.map(letter=>letter.index)).size,pile.borrowed.length,'source pieces cannot be borrowed twice');
-  for(let i=0;i<29;i++)tick();
+  for(let i=0;i<11;i++)tick();
   assert.equal(heading.style.clipPath,'inset(0)');assert.ok(detail.style.clipPath.startsWith('polygon('));
   assert.equal(body.inert,true,'links must wait for the later supporting-text wave');assert.ok(frames.size>0);
-  for(let i=0;i<15;i++)tick();
+  for(let i=0;i<18;i++)tick();
   await assembling;assert.equal(pile.canvas.dataset.assembly,'complete');assert.equal(pile.canvas.dataset.assemblyRows,'5');
   assert.equal(body.inert,false);assert.equal(heading.inert,false);assert.equal(link.inert,false);for(const element of [heading,detail,link,metrics]){assert.equal(element.style.clipPath,undefined);assert.equal(element.dataset.glyphReveal,undefined);}
+  pile.destroy();
+});
+
+test('interrupting assembly snapshots live coordinates and reduced motion guards simulation',async()=>{
+  const {pile,heading,tick}=assemblyFixture();
+  const assembling=pile.assemble([heading]);
+  for(let i=0;i<6;i++)tick();
+  const sample=pile.borrowed[0],liveBefore=pile.overrides.get(sample.index);
+  assert.ok(liveBefore,'borrowed glyph has live in-flight coordinates');
+  pile.stop();await assembling;
+  assert.equal(sample.x,liveBefore.x);assert.equal(sample.y,liveBefore.y);
+  pile.available=true;pile.worldReady=true;pile.reduced={matches:true};
+  pile.runSimulation();
+  assert.equal(pile.simRunning,false,'reduced motion prevents physics simulation restart');
   pile.destroy();
 });
 

@@ -8,7 +8,8 @@ import {renderStaticPortfolio} from './render-static-portfolio.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../site');
 const port = Number(process.env.PORT || 4173);
-const resources=agentResources(`http://127.0.0.1:${port}/`);
+const host = process.env.HOST || '127.0.0.1';
+const resources=agentResources(`http://${host === '0.0.0.0' ? '127.0.0.1' : host}:${port}/`);
 const redirects=(await readFile(resolve(root,'_redirects'),'utf8')).trim().split('\n').map(line=>line.trim().split(/\s+/));
 const localSecrets={...process.env};
 try{for(const line of (await readFile(resolve(root,'../.dev.vars'),'utf8')).split('\n')){
@@ -58,5 +59,5 @@ const server = createServer(async (req, res) => {
     res.writeHead(404, { 'Content-Type': 'text/plain' }).end('Not found');
   }
 });
-server.listen(port, '127.0.0.1', () => console.log(`Local: http://127.0.0.1:${port}/`));
+server.listen(port, host, () => console.log(`Local: http://${host}:${port}/`));
 for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => server.close());

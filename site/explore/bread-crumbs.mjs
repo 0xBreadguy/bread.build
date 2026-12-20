@@ -89,7 +89,7 @@ export function startBreadCrumbs({pile,ground,onCollapse,reduced,win=window,doc=
   const trigger=doc.createElement('button');trigger.type='button';trigger.className='bread-crumb-trigger';trigger.setAttribute('aria-label','Crumble a few characters from Bread');
   trigger.setAttribute('aria-describedby','bread-crumb-instructions');
   const instructions=doc.createElement('p');instructions.id='bread-crumb-instructions';instructions.className='visually-hidden';
-  instructions.textContent=`Each press loosens a few characters. After ${CRUMBLE_CLICKS} presses, Bread crumbles to reveal my work and ideas. Use the About me link to open them right away.`;
+  instructions.textContent=`Each press loosens a few characters. After ${CRUMBLE_CLICKS} presses, Bread crumbles to reveal my work and ideas. Use The work or About me to open them right away.`;
   const status=doc.createElement('p');status.className='visually-hidden';status.setAttribute('role','status');
   const intro=doc.querySelector('.intro');intro.before(trigger,instructions,status);
   crumbs.onProgress=count=>{status.textContent=count?`${count} of ${CRUMBLE_CLICKS} presses.`:'';};
@@ -122,8 +122,28 @@ export function startBreadCrumbs({pile,ground,onCollapse,reduced,win=window,doc=
     });
   },{signal});
   const handoff=crumbs.handoff.bind(crumbs),reset=crumbs.reset.bind(crumbs),destroy=crumbs.destroy.bind(crumbs);
-  crumbs.handoff=()=>{trigger.hidden=true;instructions.hidden=true;status.hidden=true;status.textContent='';return handoff();};
-  crumbs.reset=async()=>{await reset();if(crumbs.active){trigger.hidden=false;instructions.hidden=false;status.hidden=false;}};
-  crumbs.destroy=()=>{destroy();abort.abort();trigger.remove();instructions.remove();status.remove();};
+  let whisperTimer=0,whispered=false;
+  const clearWhisper=()=>{win.clearTimeout(whisperTimer);whisperTimer=0;};
+  const scheduleWhisper=()=>{
+    clearWhisper();
+    if(whispered||!crumbs.active||reduced.matches||!win.matchMedia?.('(hover: hover) and (pointer: fine)')?.matches)return;
+    whisperTimer=win.setTimeout(async()=>{
+      whisperTimer=0;if(whispered||!crumbs.active||crumbs.count>0||doc.hidden||reduced.matches)return;
+      whispered=true;
+      if(!pile.crumbMode&&!await pile.capture('whisper',{held:true}))return;
+      if(!crumbs.active||crumbs.count>0)return;
+      const seed=pile.cells.find(cell=>cell.y>win.innerHeight*.28&&cell.y<win.innerHeight*.5);
+      if(!seed)return;
+      const cluster=looseClusterAt(pile.cells,pile.loose,seed).slice(0,3);
+      if(cluster.length&&await pile.loosen(cluster,false)&&crumbs.active){
+        ground.style.clipPath=crumbClip(pile.cells,pile.loose,ground.getBoundingClientRect());
+      }
+    },4200);
+  };
+  if(ground)ground.dataset.crumbInteractive='true';
+  scheduleWhisper();
+  crumbs.handoff=()=>{clearWhisper();if(ground)delete ground.dataset.crumbInteractive;trigger.hidden=true;instructions.hidden=true;status.hidden=true;status.textContent='';return handoff();};
+  crumbs.reset=async()=>{clearWhisper();await reset();if(crumbs.active){if(ground)ground.dataset.crumbInteractive='true';trigger.hidden=false;instructions.hidden=false;status.hidden=false;}};
+  crumbs.destroy=()=>{clearWhisper();if(ground)delete ground.dataset.crumbInteractive;destroy();abort.abort();trigger.remove();instructions.remove();status.remove();};
   return crumbs;
 }
